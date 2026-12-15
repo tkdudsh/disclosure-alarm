@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/disclosure?serverTimezone=Asia/Seoul
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:                      # Why: datasource와 같은 칸이어야 spring.jpa로 읽힌다
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+dart:
+  api-key: ${DART_API_KEY}  # Why: 콜론 뒤 공백이 있어야 키와 값으로 나뉜다
