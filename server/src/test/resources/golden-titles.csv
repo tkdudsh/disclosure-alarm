@@ -1,0 +1,100 @@
+제목|정답등급|정답판단방식
+[기재정정]주요사항보고서(유상증자결정)|DECISION|DETAIL
+주요사항보고서(감자결정)|RISK|DETAIL
+대출원리금연체사실발생|RISK|FIXED
+사채원리금미지급발생|RISK|FIXED
+[기재정정]파산신청|RISK|FIXED
+주요사항보고서(영업정지)|INFO|NOTICE_ONLY
+불성실공시법인지정예고              (공시불이행 4건)|INFO|FIXED
+주주명부폐쇄기간또는기준일설정|INFO|FIXED
+현금ㆍ현물배당결정|INFO|FIXED
+타법인주식및출자증권처분결정(자회사의 주요경영사항)|INFO|FIXED
+타법인주식및출자증권취득결정(종속회사의주요경영사항)|INFO|FIXED
+기타경영사항(자율공시)              (자기사채(제8회차 BW) 소각 결정)|INFO|NOTICE_ONLY
+투자판단관련주요경영사항(임상시험계획변경승인)|INFO|NOTICE_ONLY
+[기재정정]증권발행결과(자율공시)              (제8회차 CB)|NOISE|FIXED
+동일인등출자계열회사와의상품ㆍ용역거래|NOISE|FIXED
+[기재정정]특수관계인과의리스거래|NOISE|FIXED
+전환가액ㆍ신주인수권행사가액ㆍ교환가액의조정(안내공시)|NOISE|FIXED
+임원ㆍ주요주주특정증권등소유상황보고서|NOISE|FIXED
+주식등의대량보유상황보고서(일반)|NOISE|FIXED
+분기보고서 (2026.09)|NOISE|FIXED
+[기재정정]단일판매ㆍ공급계약체결|INFO|NOTICE_ONLY
+기타시장안내              (개선계획서 제출 )|INFO|NOTICE_ONLY
+기타경영사항(자율공시)              (배당기준일 안내)|INFO|NOTICE_ONLY
+주요사항보고서(전환사채권발행결정)|DECISION|DETAIL
+투자판단관련주요경영사항|INFO|NOTICE_ONLY
+[첨부정정]주요사항보고서(회사합병결정)(자회사의 주요경영사항)              (소규모합병)|INFO|DETAIL
+유상증자결정(종속회사의주요경영사항)|INFO|DETAIL
+주권매매거래정지              (무상증자)|INFO|NOTICE_ONLY
+풍문또는보도에대한해명(미확정)|INFO|NOTICE_ONLY
+소송등의판결ㆍ결정              (회계장부열람및등사가처분)|INFO|NOTICE_ONLY
+소송등의제기ㆍ신청(경영권분쟁소송)|INFO|NOTICE_ONLY
+수시공시의무관련사항(공정공시)|INFO|NOTICE_ONLY
+[기재정정]회사합병결정(종속회사의주요경영사항)|INFO|DETAIL
+투자유의안내              (관리종목지정 우려 예고)|INFO|NOTICE_ONLY
+주권매매거래정지기간변경              (회생절차 개시결정)|INFO|NOTICE_ONLY
+[기재정정]중대재해발생(자회사의 주요경영사항)|INFO|NOTICE_ONLY
+[기재정정]감사보고서제출|INFO|NOTICE_ONLY
+[기재정정]주요사항보고서(감자결정)|RISK|DETAIL
+기타주요경영사항              (유상증자결정(제3자배정-소액공모) 철회)|INFO|NOTICE_ONLY
+불성실공시법인지정              (공시번복)|RISK|FIXED
+[기재정정]주요사항보고서(주식교환ㆍ이전결정)|DECISION|DETAIL
+주요사항보고서(해산사유발생)|RISK|FIXED
+[기재정정]거래처와의거래중단|INFO|NOTICE_ONLY
+주요사항보고서(소송등의제기)|INFO|NOTICE_ONLY
+조회공시요구(풍문또는보도)에대한답변(미확정)|INFO|NOTICE_ONLY
+감자결정|RISK|DETAIL
+단일판매ㆍ공급계약해지|INFO|NOTICE_ONLY
+매매거래정지및정지해제(중요내용공시)|INFO|NOTICE_ONLY
+생산중단(자회사의 주요경영사항)|INFO|NOTICE_ONLY
+횡령ㆍ배임혐의발생|RISK|FIXED
+해산사유발생(종속회사의주요경영사항)|INFO|FIXED
+[기재정정]회사분할결정(종속회사의주요경영사항)|INFO|DETAIL
+[기재정정]회생절차개시결정|RISK|FIXED
+공개매수신고서|DECISION|FIXED
+영업양도결정(자율공시)(종속회사의주요경영사항)|INFO|DETAIL
+영업양수결정(자율공시)(종속회사의주요경영사항)|INFO|DETAIL
+[기재정정]주요사항보고서(회사분할결정)|DECISION|DETAIL
+기타안내사항(안내공시)              (배당기준일 안내)|INFO|NOTICE_ONLY
+[기재정정]벌금등의부과|INFO|NOTICE_ONLY
+주요사항보고서(영업양수결정)|DECISION|DETAIL
+주식교환ㆍ이전결정|DECISION|DETAIL
+주요사항보고서(회생절차개시신청)|RISK|FIXED
+파생상품거래손실발생|INFO|NOTICE_ONLY
+상장적격성실질심사관련주요개선계획(자율공시)|INFO|NOTICE_ONLY
+주요사항보고서(신주인수권부사채권발행결정)|DECISION|DETAIL
+주요사항보고서(교환사채권발행결정)|DECISION|DETAIL
+주요사항보고서(영업양도결정)|DECISION|DETAIL
+중대재해관련형사처벌사실확인|INFO|NOTICE_ONLY
+공개매수에관한의견표명서|INFO|NOTICE_ONLY
+반기또는분기매출액미달사실발생|RISK|FIXED
+[기재정정]자본잠식50%이상또는매출액50억원미만사실발생|RISK|FIXED
+[기재정정]영업정지(종속회사의주요경영사항)|INFO|NOTICE_ONLY
+파산신청기각|INFO|NOTICE_ONLY
+횡령ㆍ배임혐의진행사항|INFO|NOTICE_ONLY
+해외증권거래소등에신고한주요공시사항의국내신고|INFO|NOTICE_ONLY
+[기재정정]회계처리기준위반에따른검찰고발등조치(자회사의 주요경영사항)|INFO|FIXED
+[기재정정]회계처리기준위반행위로인한증권선물위원회의검찰고발등|RISK|FIXED
+횡령ㆍ배임사실확인|RISK|FIXED
+[기재정정]주요사항보고서(채권은행등의관리절차개시)|RISK|FIXED
+출자법인의회생절차및파산절차관련사실등발생|INFO|NOTICE_ONLY
+회사분할합병결정|DECISION|DETAIL
+[기재정정]회생절차개시신청(종속회사의주요경영사항)|INFO|FIXED
+가장납입혐의진행사항|RISK|FIXED
+[기재정정]교환사채권발행결정|DECISION|DETAIL
+기업인수목적회사관련합병취소ㆍ부인사실발생|INFO|NOTICE_ONLY
+반기검토의견부적정,의견거절또는완전자본잠식사실발생|RISK|FIXED
+불성실공시(의결권공시)|INFO|NOTICE_ONLY
+상장채권기한의이익상실              (제14회차)|RISK|FIXED
+상장폐지결정              (코스닥시장 이전상장)|RISK|FIXED
+유무상증자결정(종속회사의주요경영사항)|INFO|DETAIL
+정정명령부과( 2026.10.30. 제출 주요사항보고서(회사합병 결정) )|INFO|NOTICE_ONLY
+정정신고서제출요구( 2026.09.15. 제출 증권신고서(지분증권) )|INFO|NOTICE_ONLY
+[기재정정]주요사항보고서(유무상증자결정)|DECISION|DETAIL
+주요사항보고서(중요한자산양수도결정(기타))|INFO|NOTICE_ONLY
+증권관련집단소송허가또는불허가결정(거래소공시)|INFO|NOTICE_ONLY
+출자법인부도ㆍ해산사유등발생(자율공시)|INFO|NOTICE_ONLY
+출자법인의해산사유발생|INFO|NOTICE_ONLY
+회생절차개시신청기각|INFO|NOTICE_ONLY
+처음보는서식|UNCLASSIFIED|

@@ -6,7 +6,7 @@ package io.github.tkdudsh.disclosure_server.entity;
 public enum Grade {
     RISK, //위험
     DECISION, //결정 필요
-    INFOO,  // 안내
+    INFO,  // 안내
     NOISE, //소음(알림없음)
     UNCLASSIFIED // 규칙에 없는 제목(사람이 보고 규칙 추가)
 }
