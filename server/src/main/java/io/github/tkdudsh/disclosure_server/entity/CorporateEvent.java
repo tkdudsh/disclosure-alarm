@@ -1,0 +1,65 @@
+package io.github.tkdudsh.disclosure_server.entity;
+
+// Why: @Entity, @Id, @Column 등 JPA 어노테이션이 많아서 한 줄로 가져온다
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class CorporateEvent {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)  // Why: id는 MySQL의 AUTO_INCREMENT가 정한다
+    private Long id;
+
+    // Why: DB에는 corp_code 글자만 있지만, 자바에서는 Company 객체로 다룬다
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "corp_code", nullable = false)
+    private Company company;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)  // Why: Hibernate는 MySQL에서 enum을 ENUM 타입으로 기대한다. 우리 칸은 VARCHAR라고 알려 준다
+    @Column(length = 30, nullable = false)
+    private EventType type;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 20, nullable = false)
+    private Grade grade;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 20, nullable = false)
+    private EventStatus status;
+
+    @Column(length = 80, nullable = false)
+    private String groupKey;         // Why: 같은 사건의 공시를 찾아 묶는 이름표
+
+    @Column(precision = 15, scale = 7)  // Why: DECIMAL(15,7). BigDecimal은 0.3887386 같은 비율을 오차 없이 담는다
+    private BigDecimal ratio;
+
+    private Long unitPrice;          // Why: 원 단위 금액은 소수가 없어서 Long(BIGINT)으로 충분하다
+    private Long newShares;
+    private Long prevShares;
+
+    @JdbcTypeCode(SqlTypes.JSON)     // Why: 상세 API 응답 원본을 JSON 칸에 통째로 저장한다
+    private String rawJson;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)  // Why: 만든 시각은 처음 저장할 때만 들어가고 다시 바뀌지 않는다
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+}

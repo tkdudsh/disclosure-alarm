@@ -1,4 +1,4 @@
-package io.github.tkdudsh.disclosure_server;
+package io.github.tkdudsh.disclosure_server.cllient;
 
 import io.github.tkdudsh.disclosure_server.client.DartValueParser;
 import org.junit.jupiter.api.Test;

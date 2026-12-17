@@ -1,4 +1,95 @@
 package io.github.tkdudsh.disclosure_server.client;
 
+import io.github.tkdudsh.disclosure_server.client.dto.DartCompanyResponse;
+import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+@Component   // Why: Spring이 하나만 만들어서 필요한 곳(Service)에 넣어 준다
 public class DartClient {
+
+    // Why: DART는 날짜를 20261216 형식으로 받는다
+    private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
+    // Why: 한 번에 최대 100건을 받아 호출 횟수를 줄인다 (기본값은 10건)
+    private static final int PAGE_SIZE = 100;
+
+    private final RestClient restClient;
+    private final DartProperties properties;
+
+    public DartClient(DartProperties properties) {
+        // Why: 기본 주소를 한 번만 정해 두고, 요청마다 뒤쪽 경로(/list.json)만 붙인다
+        this.restClient = RestClient.builder()
+                .baseUrl(properties.baseUrl())
+                .build();
+        this.properties = properties;
+    }
+
+    /** 공시 목록 한 페이지를 최신순으로 가져온다 */
+    public DartListResponse fetchList(LocalDate from, LocalDate to, int pageNo) {
+        DartListResponse response = restClient.get()
+                .uri(uri -> uri.path("/list.json")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .queryParam("bgn_de", from.format(YMD))
+                        .queryParam("end_de", to.format(YMD))
+                        .queryParam("page_no", pageNo)
+                        .queryParam("page_count", PAGE_SIZE)
+                        .queryParam("sort", "date")
+                        .queryParam("sort_mth", "desc")   // Why: 최신순. 이미 아는 공시를 만나면 거기서 멈출 수 있다
+                        .build())
+                .retrieve()
+                .body(DartListResponse.class);       // Why: 응답 JSON을 DTO로 바로 바꿔 받는다
+
+        return checkStatus(response);
+    }
+    /** 전체 회사 목록 zip 파일을 받는다 */
+    public byte[] fetchCorpCodeZip() {
+        byte[] body = restClient.get()
+                .uri(uri -> uri.path("/corpCode.xml")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .build())
+                .retrieve()
+                .body(byte[].class);   // Why: zip은 글자가 아니라 파일이라 byte 배열 그대로 받는다
+
+        // Why: 키가 틀리면 zip 대신 오류 XML이 온다. zip 파일은 항상 'PK' 두 글자로 시작한다
+        if (body == null || body.length < 2 || body[0] != 'P' || body[1] != 'K') {
+            throw new DartApiException("corpCode 응답이 zip이 아님 (키를 확인)", null);
+        }
+        return body;
+    }
+
+    /** 회사 한 곳의 상세 정보(시장 구분 포함)를 받는다 */
+    public DartCompanyResponse fetchCompany(String corpCode) {
+        DartCompanyResponse response = restClient.get()
+                .uri(uri -> uri.path("/company.json")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .queryParam("corp_code", corpCode)
+                        .build())
+                .retrieve()
+                .body(DartCompanyResponse.class);
+
+        if (response == null) {
+            throw new DartApiException("응답이 비어 있음", null);
+        }
+        if (!"000".equals(response.status())) {   // Why: 회사 상세는 반드시 있어야 하므로 013도 오류로 본다
+            throw new DartApiException(response.message(), response.status());
+        }
+        return response;
+    }
+
+    // Why: DART는 오류여도 HTTP 상태는 200(성공)으로 보내고 status 칸에만 표시한다. 그래서 직접 확인한다
+    private DartListResponse checkStatus(DartListResponse response) {
+        if (response == null) {
+            throw new DartApiException("응답이 비어 있음", null);
+        }
+        return switch (response.status()) {
+            case "000" -> response;
+            // Why: "데이터 없음"은 오류가 아니라 새 공시가 0건이라는 뜻이다. 빈 목록으로 돌려준다
+            case "013" -> new DartListResponse("013", response.message(), 1, 0, 0, List.of());
+            default -> throw new DartApiException(response.message(), response.status());
+        };
+    }
 }

@@ -1,5 +1,6 @@
-package io.github.tkdudsh.disclosure_server.repository;
+package io.github.tkdudsh.disclosure_server;
 
+import io.github.tkdudsh.disclosure_server.repository.MarketHolidayRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

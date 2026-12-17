@@ -5,8 +5,12 @@ spring:
     password: ${DB_PASSWORD}
   jpa:                      # Why: datasource와 같은 칸이어야 spring.jpa로 읽힌다
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
 
 dart:
-  api-key: ${DART_API_KEY}  # Why: 콜론 뒤 공백이 있어야 키와 값으로 나뉜다
+  base-url: https://opendart.fss.or.kr/api
+  api-key: ${DART_API_KEY}
+
+app:
+  company-sync-on-start: ${COMPANY_SYNC_ON_START:false}
