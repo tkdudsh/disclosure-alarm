@@ -83,14 +83,13 @@ public class DartClient {
     }
 
     /** 상세 API(예: fricDecsn)에서 그 회사가 그 날 낸 보고서들을 가져온다 */
-    public List<Map<String, String>> fetchDetail(String apiName, String corpCode, LocalDate date) {
+    public List<Map<String, String>> fetchDetail(String apiName, String corpCode, LocalDate from, LocalDate to) {
         DartDetailResponse response = restClient.get()
                 .uri(uri -> uri.path("/" + apiName + ".json")
                         .queryParam("crtfc_key", properties.apiKey())
                         .queryParam("corp_code", corpCode)
-                        // Why: 기간은 접수일 기준이다. 공시를 낸 날 하루만 조회해서 응답을 작게 한다
-                        .queryParam("bgn_de", date.format(YMD))
-                        .queryParam("end_de", date.format(YMD))
+                        .queryParam("bgn_de", from.format(YMD))
+                        .queryParam("end_de", to.format(YMD))
                         .build())
                 .retrieve()
                 .body(DartDetailResponse.class);

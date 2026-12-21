@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.service;
 import io.github.tkdudsh.disclosure_server.classifier.Classification;
 import io.github.tkdudsh.disclosure_server.classifier.DisclosureClassifier;
 import io.github.tkdudsh.disclosure_server.classifier.JudgeBy;              // 2-6a
+import io.github.tkdudsh.disclosure_server.classifier.ParsedTitle;          // 2-6b
 import io.github.tkdudsh.disclosure_server.classifier.TitleParser;
 import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.client.DartValueParser;
@@ -106,6 +107,8 @@ public class DisclosureCollectService {
             }
 
             Classification c = classifier.classify(item.reportNm());
+            // 2-6b: 제목을 한 번만 분석해서 사유(memo)와 자회사 여부(subsidiary) 두 곳에 쓴다
+            ParsedTitle title = TitleParser.parse(item.reportNm());
             if (c.grade() == Grade.UNCLASSIFIED) {
                 log.warn("미분류 서식: {} | {}", c.formKey(), item.reportNm().trim());
             }
@@ -115,14 +118,14 @@ public class DisclosureCollectService {
                     .company(company)
                     .reportName(cut(c.formKey(), 300))
                     .reportNameRaw(cut(item.reportNm().trim(), 300))
-                    .reason(cut(TitleParser.parse(item.reportNm()).memo(), 300))
+                    .reason(cut(title.memo(), 300))                                         // 2-6b
                     .filerName(cut(item.flrNm(), 100))
                     .rceptDate(DartValueParser.parseDate(item.rceptDt()))
                     .detectedAt(now)
                     .grade(c.grade())
                     .isCorrection(c.amended())
                     .rm(cut(item.rm(), 20))
-                    .detailStatus(needsDetail(c) ? DetailStatus.PENDING : null)   // 2-6a
+                    .detailStatus(needsDetail(c, title) ? DetailStatus.PENDING : null)      // 2-6b
                     .build());
             counts.merge(c.grade(), 1, Integer::sum);
         }
@@ -131,12 +134,16 @@ public class DisclosureCollectService {
         return new PageResult(toSave.size(), known.size() == listed.size());
     }
 
-    // 2-6a
+    // 2-6b
     // Why: 상세 API를 봐야 하는 공시만 대기열에 넣는다
     //      DETAIL(등급 확정 필요) 또는 사건 종류가 있는 공시(일정 저장 필요)
-    // Why: 정정 공시는 새 사건을 만들면 같은 사건이 두 개가 된다. 원래 사건과 묶는 2-6e 전까지는 넣지 않는다
-    private static boolean needsDetail(Classification c) {
-        return !c.amended() && (c.judgeBy() == JudgeBy.DETAIL || c.eventType() != null);
+    // Why: 정정 공시는 원래 사건과 묶는 2-6e 전까지 넣지 않는다
+    // Why: 자회사·종속회사 공시는 다른 회사의 사건이다. 내 주식의 일정이 아니다
+    private static boolean needsDetail(Classification c, ParsedTitle title) {
+        if (c.amended() || title.subsidiary()) {
+            return false;
+        }
+        return c.judgeBy() == JudgeBy.DETAIL || c.eventType() != null;
     }
 
     // Why: DB 칸 길이를 넘는 값이 오면 저장이 통째로 실패한다. 넘는 부분만 자른다
