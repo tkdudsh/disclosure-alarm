@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface CompanyRepository extends JpaRepository<Company,String> {
     Optional<Company> findByStockCode(String stockCode);
+    Optional<Company> findByCorpName(String corpName);
 
 }

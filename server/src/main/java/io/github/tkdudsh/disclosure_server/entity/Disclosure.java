@@ -55,6 +55,44 @@ public class Disclosure {
     @Column(length = 20, nullable = false)
     private Grade grade;
 
+    // (필드: grade 아래에 추가)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 10)
+    private DetailStatus detailStatus;   // Why: null = 상세가 필요 없는 공시
+
+    // (생성자: 2-5에서 만든 @Builder 생성자의 매개변수 끝에 DetailStatus detailStatus 추가, 본문에 한 줄 추가)
+    @Builder
+    private Disclosure(String rceptNo, Company company, String reportName, String reportNameRaw,
+                       String reason, String filerName, LocalDate rceptDate, LocalDateTime detectedAt,
+                       Grade grade, boolean isCorrection, String rm, DetailStatus detailStatus) {
+        this.rceptNo = rceptNo;
+        this.company = company;
+        this.reportName = reportName;
+        this.reportNameRaw = reportNameRaw;
+        this.reason = reason;
+        this.filerName = filerName;
+        this.rceptDate = rceptDate;
+        this.detectedAt = detectedAt;
+        this.grade = grade;
+        this.isCorrection = isCorrection;
+        this.rm = rm;
+        this.detailStatus = detailStatus;
+    }
+
+    // Why: 상세 처리 결과를 한 번에 반영한다. 등급 확정 + 사건 연결 + 완료 표시
+    public void finishDetail(Grade grade, CorporateEvent event) {
+        this.grade = grade;
+        this.event = event;
+        this.detailStatus = DetailStatus.DONE;
+    }
+
+    // Why: 처리할 수 없었을 때(NO_DATA, FAILED) 상태만 바꾼다
+    public void markDetail(DetailStatus status) {
+        this.detailStatus = status;
+    }
+
+
     @Column(nullable = false)
     private boolean isCorrection;    // 정정 공시 여부 → is_correction 칸
 

@@ -56,6 +56,7 @@ CREATE TABLE disclosure (
   grade            VARCHAR(20)  NOT NULL,
   is_correction    BOOLEAN      NOT NULL DEFAULT FALSE,
   rm               VARCHAR(20)  NULL,
+      detail_status VARCHAR(10) NULL,
   -- Why: 접수번호가 PK라서 같은 공시를 두 번 저장하려 하면 DB가 거부한다
   PRIMARY KEY (rcept_no),
   KEY idx_disclosure_corp_date (corp_code, rcept_date),

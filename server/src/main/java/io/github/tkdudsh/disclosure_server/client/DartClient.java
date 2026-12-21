@@ -1,6 +1,7 @@
 package io.github.tkdudsh.disclosure_server.client;
 
 import io.github.tkdudsh.disclosure_server.client.dto.DartCompanyResponse;
+import io.github.tkdudsh.disclosure_server.client.dto.DartDetailResponse;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -8,6 +9,7 @@ import org.springframework.web.client.RestClient;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @Component   // Why: Spring이 하나만 만들어서 필요한 곳(Service)에 넣어 준다
 public class DartClient {
@@ -79,6 +81,30 @@ public class DartClient {
         }
         return response;
     }
+
+    /** 상세 API(예: fricDecsn)에서 그 회사가 그 날 낸 보고서들을 가져온다 */
+    public List<Map<String, String>> fetchDetail(String apiName, String corpCode, LocalDate date) {
+        DartDetailResponse response = restClient.get()
+                .uri(uri -> uri.path("/" + apiName + ".json")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .queryParam("corp_code", corpCode)
+                        // Why: 기간은 접수일 기준이다. 공시를 낸 날 하루만 조회해서 응답을 작게 한다
+                        .queryParam("bgn_de", date.format(YMD))
+                        .queryParam("end_de", date.format(YMD))
+                        .build())
+                .retrieve()
+                .body(DartDetailResponse.class);
+
+        if (response == null) {
+            throw new DartApiException("응답이 비어 있음", null);
+        }
+        return switch (response.status()) {
+            case "000" -> response.list() == null ? List.of() : response.list();
+            case "013" -> List.of();   // Why: 데이터 없음. 처리 서비스가 NO_DATA로 표시한다
+            default -> throw new DartApiException(response.message(), response.status());
+        };
+    }
+
 
     // Why: DART는 오류여도 HTTP 상태는 200(성공)으로 보내고 status 칸에만 표시한다. 그래서 직접 확인한다
     private DartListResponse checkStatus(DartListResponse response) {

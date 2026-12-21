@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.entity;
 // Why: @Entity, @Id, @Column 등 JPA 어노테이션이 많아서 한 줄로 가져온다
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -40,4 +41,17 @@ public class EventSchedule {
 
     @Column(nullable = false)
     private boolean computed;        // Why: 우리가 계산한 날짜(매수 마감일 등)는 "이론값"으로 표시한다
+
+    @Builder
+    private EventSchedule(CorporateEvent event, ScheduleKind kind, LocalDate startDate,
+                          LocalDate endDate, boolean actionRequired, boolean computed) {
+        this.event = event;
+        this.kind = kind;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.actionRequired = actionRequired;
+        this.computed = computed;
+    }
+
+
 }

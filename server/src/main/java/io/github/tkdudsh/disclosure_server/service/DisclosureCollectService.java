@@ -2,12 +2,14 @@ package io.github.tkdudsh.disclosure_server.service;
 
 import io.github.tkdudsh.disclosure_server.classifier.Classification;
 import io.github.tkdudsh.disclosure_server.classifier.DisclosureClassifier;
+import io.github.tkdudsh.disclosure_server.classifier.JudgeBy;              // 2-6a
 import io.github.tkdudsh.disclosure_server.classifier.TitleParser;
 import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.client.DartValueParser;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListItem;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
 import io.github.tkdudsh.disclosure_server.entity.Company;
+import io.github.tkdudsh.disclosure_server.entity.DetailStatus;            // 2-6a
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import io.github.tkdudsh.disclosure_server.entity.Grade;
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
@@ -120,12 +122,21 @@ public class DisclosureCollectService {
                     .grade(c.grade())
                     .isCorrection(c.amended())
                     .rm(cut(item.rm(), 20))
+                    .detailStatus(needsDetail(c) ? DetailStatus.PENDING : null)   // 2-6a
                     .build());
             counts.merge(c.grade(), 1, Integer::sum);
         }
 
         disclosureRepository.saveAll(toSave);
         return new PageResult(toSave.size(), known.size() == listed.size());
+    }
+
+    // 2-6a
+    // Why: 상세 API를 봐야 하는 공시만 대기열에 넣는다
+    //      DETAIL(등급 확정 필요) 또는 사건 종류가 있는 공시(일정 저장 필요)
+    // Why: 정정 공시는 새 사건을 만들면 같은 사건이 두 개가 된다. 원래 사건과 묶는 2-6e 전까지는 넣지 않는다
+    private static boolean needsDetail(Classification c) {
+        return !c.amended() && (c.judgeBy() == JudgeBy.DETAIL || c.eventType() != null);
     }
 
     // Why: DB 칸 길이를 넘는 값이 오면 저장이 통째로 실패한다. 넘는 부분만 자른다

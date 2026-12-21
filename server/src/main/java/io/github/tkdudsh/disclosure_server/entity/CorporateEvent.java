@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.entity;
 // Why: @Entity, @Id, @Column 등 JPA 어노테이션이 많아서 한 줄로 가져온다
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -62,4 +63,21 @@ public class CorporateEvent {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    // Why: 처리기가 사건을 만든다. id·만든 시각은 DB와 Hibernate가 채우므로 받지 않는다
+    @Builder
+    private CorporateEvent(Company company, EventType type, Grade grade, EventStatus status,
+                           String groupKey, BigDecimal ratio, Long unitPrice,
+                           Long newShares, Long prevShares, String rawJson) {
+        this.company = company;
+        this.type = type;
+        this.grade = grade;
+        this.status = status;
+        this.groupKey = groupKey;
+        this.ratio = ratio;
+        this.unitPrice = unitPrice;
+        this.newShares = newShares;
+        this.prevShares = prevShares;
+        this.rawJson = rawJson;
+    }
 }
