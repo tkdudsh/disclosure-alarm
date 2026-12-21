@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.entity;
 // Why: @Entity, @Id, @Column 등 JPA 어노테이션이 많아서 한 줄로 가져온다
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -59,4 +60,22 @@ public class Disclosure {
 
     @Column(length = 20)
     private String rm;               // DART 비고
+
+    // Why: 칸이 11개라 생성자에 순서대로 넣으면 헷갈린다. 빌더는 칸 이름을 적으며 넣는다
+    @Builder
+    private Disclosure(String rceptNo, Company company, String reportName, String reportNameRaw,
+                       String reason, String filerName, LocalDate rceptDate, LocalDateTime detectedAt,
+                       Grade grade, boolean isCorrection, String rm) {
+        this.rceptNo = rceptNo;
+        this.company = company;
+        this.reportName = reportName;
+        this.reportNameRaw = reportNameRaw;
+        this.reason = reason;
+        this.filerName = filerName;
+        this.rceptDate = rceptDate;
+        this.detectedAt = detectedAt;
+        this.grade = grade;
+        this.isCorrection = isCorrection;
+        this.rm = rm;
+    }
 }

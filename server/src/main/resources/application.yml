@@ -14,3 +14,4 @@ dart:
 
 app:
   company-sync-on-start: ${COMPANY_SYNC_ON_START:false}
+  polling-enabled: ${POLLING_ENABLED:false}
