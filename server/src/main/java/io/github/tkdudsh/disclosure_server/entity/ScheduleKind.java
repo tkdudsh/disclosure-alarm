@@ -14,6 +14,7 @@ public enum ScheduleKind {
     APPRAISAL_RIGHT,    // 매수청구
     CONVERSION,         // 2-6d: 전환·교환 청구 기간. 이때부터 새 주식이 시장에 나올 수 있다
     MEETING,            // 주주총회
+    TENDER_PERIOD,
     LISTING,            // 신주 상장
     PAYMENT             // 지급 (배당금 등)
 }

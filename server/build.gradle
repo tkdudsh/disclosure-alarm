@@ -37,3 +37,11 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+tasks.named('test') {
+	useJUnitPlatform()
+	// Why: 테스트는 코드만 확인한다. 실행 설정에 무엇이 켜져 있든 테스트에서는 서버 작업을 끈다
+	environment 'POLLING_ENABLED', 'false'
+	environment 'COMPANY_SYNC_ON_START', 'false'
+	environment 'RUN_COLLECTOR', 'false'
+}

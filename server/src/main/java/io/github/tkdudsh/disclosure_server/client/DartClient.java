@@ -16,6 +16,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;                 // 2-6f
 import java.util.List;
 import java.util.Map;
+import java.util.Set;                           // 2-6f-4
+import java.util.regex.Matcher;                 // 2-6f-4
+import java.util.regex.Pattern;                 // 2-6f-4
 import java.util.zip.ZipEntry;                  // 2-6f
 import java.util.zip.ZipInputStream;            // 2-6f
 
@@ -26,6 +29,11 @@ public class DartClient {
     private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
     // Why: 한 번에 최대 100건을 받아 호출 횟수를 줄인다 (기본값은 10건)
     private static final int PAGE_SIZE = 100;
+
+    // 2-6f-4: 원문이 없을 때 DART가 주는 상태 코드. 이 둘은 "없음", 나머지(키 오류·한도 초과)는 오류로 본다
+    private static final Set<String> NO_DOCUMENT = Set.of("013", "014");
+    // 2-6f-4: 오류 XML의 <status>014</status>에서 숫자만 꺼낸다
+    private static final Pattern STATUS = Pattern.compile("<status>\\s*(\\d+)\\s*</status>");
 
     private final RestClient restClient;
     private final DartProperties properties;
@@ -135,7 +143,7 @@ public class DartClient {
         };
     }
 
-    /** 2-6f: 공시 원문(zip)을 받아 "파일 이름 → 내용(XML 글자)"으로 돌려준다 */
+    /** 2-6f: 공시 원문(zip)을 받아 "파일 이름 → 내용(XML 글자)"으로 돌려준다. 원문이 없으면 빈 지도 */
     public Map<String, String> fetchDocument(String rceptNo) {
         byte[] body = restClient.get()
                 .uri(uri -> uri.path("/document.xml")
@@ -145,13 +153,26 @@ public class DartClient {
                 .retrieve()
                 .body(byte[].class);   // Why: zip 파일이라 byte 배열 그대로 받는다 (회사 목록과 같은 방식)
 
-        // Why: 원문이 없거나 키가 틀리면 zip 대신 오류 XML이 온다. 그 앞부분을 메시지에 담아 원인을 본다
+        // Why: 원문이 없거나 키가 틀리면 zip 대신 오류 XML이 온다
         if (body == null || body.length < 2 || body[0] != 'P' || body[1] != 'K') {
             String text = body == null ? "" : new String(body, StandardCharsets.UTF_8);
+            String status = errorStatus(text);                      // 2-6f-4
+            // 2-6f-4: 원문이 없는 건 DART 고장이 아니다. 빈 결과를 돌려주면 서비스가 NO_DATA로 넘긴다
+            //         여기서 멈추면 이 공시가 대기열 맨 앞에 남아 뒤의 공시가 영영 처리되지 않는다
+            if (NO_DOCUMENT.contains(status)) {
+                return Map.of();
+            }
             throw new DartApiException("원문 응답이 zip이 아님: "
-                    + text.substring(0, Math.min(200, text.length())), null);
+                    + text.substring(0, Math.min(200, text.length())), status);   // 2-6f-4: 상태 코드도 넘긴다
         }
         return unzip(body);
+    }
+
+    // 2-6f-4: 오류 XML에서 <status>숫자</status>를 꺼낸다. 없으면 null
+    // Why: static이고 private이 아니라서 DART를 부르지 않고 테스트할 수 있다 (같은 패키지)
+    static String errorStatus(String text) {
+        Matcher m = STATUS.matcher(text);
+        return m.find() ? m.group(1) : null;
     }
 
     // Why: 그룹을 제목으로 바로 찾을 수 있게 지도로 바꾼다

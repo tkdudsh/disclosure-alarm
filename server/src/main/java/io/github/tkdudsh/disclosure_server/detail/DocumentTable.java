@@ -19,6 +19,11 @@ public final class DocumentTable {
     // Why: 두 배당 처리기가 같은 방법으로 원문을 읽는다. 한 곳에 모아 둔다
     public static List<Map<String, String>> fetchRows(DartClient dartClient, String rceptNo) {
         Map<String, String> files = dartClient.fetchDocument(rceptNo);
+        // 2-6f-4: 원문 없음. 빈 목록이면 서비스가 "접수번호를 못 찾음" → NO_DATA로 처리한다
+        // Why: 아래 "1개가 아님" 검사보다 먼저 해야 한다. 아니면 0개가 FAILED로 잡힌다
+        if (files.isEmpty()) {
+            return List.of();
+        }
         // Why: 배당 원문은 파일이 1개였다. 여러 개면 어느 파일인지 추측하지 않는다
         if (files.size() != 1) {
             throw new IllegalStateException("원문 파일이 1개가 아님: " + files.keySet());
