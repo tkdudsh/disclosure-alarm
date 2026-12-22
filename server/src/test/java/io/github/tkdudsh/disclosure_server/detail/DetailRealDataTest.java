@@ -69,10 +69,10 @@ class DetailRealDataTest {
     // 2-6b2
     @Test
     void 증권신고서_그룹을_한_줄로_합친다() {
-        // Why: 한솔아이원스 신고서 접수일(11/16)을 넘긴다. API의 날짜 조건은 원래 유상증자 결정일(10/23)이라서
-        //      처리기가 6개월 전까지 넓혀 조회해야 나온다. 이 테스트가 통과하면 넓히는 코드가 맞다는 뜻이다
+        // Why: API의 날짜 조건은 신고서 접수일(11/16)이 아니라 원래 유상증자 결정일(10/23)이다
+        // 2-6e: 6개월 넓히기는 이제 서비스가 한다. 테스트도 서비스와 같은 기간(11/16부터 6개월 전)을 넘긴다
         List<Map<String, String>> rows = securitiesFilingHandler.fetch(
-                dartClient, "00625942", LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 16));
+                dartClient, "00625942", LocalDate.of(2026, 5, 16), LocalDate.of(2026, 11, 16));   // 2-6e
         System.out.println(rows);
 
         assertThat(rows).hasSize(1);

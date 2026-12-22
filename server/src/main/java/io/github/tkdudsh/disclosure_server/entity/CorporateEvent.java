@@ -69,6 +69,20 @@ public class CorporateEvent {
         this.unitPrice = unitPrice;
     }
 
+    // 2-6e: 정정 공시의 내용으로 원래 사건을 고친다
+    // Why: 이름표(groupKey)·회사·종류는 그대로 둔다. 같은 사건이라는 뜻이다
+    // Why: 등급은 정정 내용으로 다시 정한다 (예: 배정 방식이 바뀌면 등급도 바뀐다)
+    // Why: 값이 없는(null) 칸은 덮어쓰지 않는다. 증권신고서가 붙인 발행가를 유상증자 정정이 지우면 안 된다
+    public void applyCorrection(CorporateEvent corrected) {
+        this.grade = corrected.grade;
+        this.status = corrected.status;
+        if (corrected.ratio != null) this.ratio = corrected.ratio;
+        if (corrected.unitPrice != null) this.unitPrice = corrected.unitPrice;
+        if (corrected.newShares != null) this.newShares = corrected.newShares;
+        if (corrected.prevShares != null) this.prevShares = corrected.prevShares;
+        this.rawJson = corrected.rawJson;   // Why: 원본 JSON은 최신 정정본으로 바꾼다
+    }
+
     // Why: 처리기가 사건을 만든다. id·만든 시각은 DB와 Hibernate가 채우므로 받지 않는다
     @Builder
     private CorporateEvent(Company company, EventType type, Grade grade, EventStatus status,

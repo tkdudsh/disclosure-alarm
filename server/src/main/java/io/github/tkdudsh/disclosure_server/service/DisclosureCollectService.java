@@ -137,10 +137,10 @@ public class DisclosureCollectService {
     // 2-6b
     // Why: 상세 API를 봐야 하는 공시만 대기열에 넣는다
     //      DETAIL(등급 확정 필요) 또는 사건 종류가 있는 공시(일정 저장 필요)
-    // Why: 정정 공시는 원래 사건과 묶는 2-6e 전까지 넣지 않는다
+    // 2-6e: 정정 공시도 넣는다. 저장할 때(DetailWriter) 원래 사건을 찾아 고친다
     // Why: 자회사·종속회사 공시는 다른 회사의 사건이다. 내 주식의 일정이 아니다
     private static boolean needsDetail(Classification c, ParsedTitle title) {
-        if (c.amended() || title.subsidiary()) {
+        if (title.subsidiary()) {                                                           // 2-6e
             return false;
         }
         return c.judgeBy() == JudgeBy.DETAIL || c.eventType() != null;

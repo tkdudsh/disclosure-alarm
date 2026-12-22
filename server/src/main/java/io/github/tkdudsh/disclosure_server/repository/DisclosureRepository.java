@@ -1,12 +1,16 @@
 package io.github.tkdudsh.disclosure_server.repository;
 
+import io.github.tkdudsh.disclosure_server.entity.CorporateEvent;   // 2-6e
 import io.github.tkdudsh.disclosure_server.entity.DetailStatus;
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;              // 2-6e
+import org.springframework.data.repository.query.Param;            // 2-6e
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;                                          // 2-6e
 
 // DisclosureRepository.java
 // Why: PK(접수번호)로 이미 저장한 공시인지는 기본 제공 existsById()로 확인한다
@@ -18,4 +22,9 @@ public interface DisclosureRepository extends JpaRepository<Disclosure, String> 
     @EntityGraph(attributePaths = "company")
     List<Disclosure> findTop20ByDetailStatusAndReportNameInOrderByRceptNoAsc(
             DetailStatus detailStatus, Collection<String> reportNames);
+
+    // 2-6e: 공시 번호로 그 공시에 연결된 사건을 찾는다. 증권신고서가 rpt_rcpn으로 원래 사건을 찾을 때 쓴다
+    // Why: 원본이든 정정본이든 처리된 공시는 사건에 연결돼 있다. 공시가 없거나 사건이 없으면 빈 값이 나온다
+    @Query("select d.event from Disclosure d where d.rceptNo = :rceptNo")
+    Optional<CorporateEvent> findEventByRceptNo(@Param("rceptNo") String rceptNo);
 }

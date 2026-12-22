@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,9 @@ import java.util.Optional;
 @Slf4j
 @Service
 public class DetailProcessService {
+
+    // 2-6e: 상세 API는 정정본을 '처음 낸 날'에 묶어 둔다. 6개월 전부터 조회해야 정정본도 찾을 수 있다
+    private static final int LOOKBACK_MONTHS = 6;
 
     private final DartClient dartClient;
     private final DisclosureRepository disclosureRepository;
@@ -60,13 +64,15 @@ public class DetailProcessService {
             DetailHandler handler = handlersByForm.get(disclosure.getReportName());
             try {
                 // Why: 인터넷 호출은 트랜잭션 밖에서 한다. DB 연결을 잡은 채 DART 응답을 기다리지 않는다
-                // Why: 공시를 낸 날 하루만 조회한다. 시작일과 끝날을 같은 날로 넘긴다
+                // 2-6e: 공시 낸 날 하루가 아니라 6개월 전부터 그날까지 조회한다 (정정본·증권신고서 모두)
+                LocalDate to = disclosure.getRceptDate();
+                LocalDate from = to.minusMonths(LOOKBACK_MONTHS);
+
                 // 2-6b2: DART 호출을 처리기에게 맡긴다. 응답 모양이 다른 증권신고서는 처리기가 알아서 맞춰 준다
                 List<Map<String, String>> rows = handler.fetch(
-                        dartClient, disclosure.getCompany().getCorpCode(),
-                        disclosure.getRceptDate(), disclosure.getRceptDate());
+                        dartClient, disclosure.getCompany().getCorpCode(), from, to);   // 2-6e
 
-                // Why: 같은 날 같은 종류 보고서가 여러 건일 수 있다. 접수번호로 내 공시를 찾는다
+                // Why: 6개월 안에 같은 종류 보고서가 여러 건일 수 있다. 접수번호로 내 공시를 찾는다   // 2-6e
                 Optional<Map<String, String>> row = rows.stream()
                         .filter(r -> disclosure.getRceptNo().equals(r.get("rcept_no")))
                         .findFirst();

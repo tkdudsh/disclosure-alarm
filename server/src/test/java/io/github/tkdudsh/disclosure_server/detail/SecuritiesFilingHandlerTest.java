@@ -6,7 +6,7 @@ import io.github.tkdudsh.disclosure_server.entity.EventSchedule;
 import io.github.tkdudsh.disclosure_server.entity.EventType;
 import io.github.tkdudsh.disclosure_server.entity.Grade;
 import io.github.tkdudsh.disclosure_server.entity.ScheduleKind;
-import io.github.tkdudsh.disclosure_server.repository.CorporateEventRepository;
+import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;   // 2-6e
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 class SecuritiesFilingHandlerTest {
 
     // Why: 가짜 저장소. when(...).thenReturn(...)으로 정한 답만 돌려준다
-    private final CorporateEventRepository repository = mock(CorporateEventRepository.class);
+    private final DisclosureRepository repository = mock(DisclosureRepository.class);   // 2-6e
     private final SecuritiesFilingHandler handler = new SecuritiesFilingHandler(repository);
 
     // Why: 한솔아이원스 실제 응답에서 쓰는 칸만 옮겨 왔다
@@ -43,7 +43,8 @@ class SecuritiesFilingHandlerTest {
                 .type(EventType.RIGHTS_OFFERING)
                 .groupKey("RIGHTS_OFFERING:20261023000102")
                 .build();
-        when(repository.findByGroupKey("RIGHTS_OFFERING:20261023000102")).thenReturn(Optional.of(event));
+        // 2-6e: 이름표가 아니라 결정 공시 번호(rpt_rcpn)로 사건을 찾는다
+        when(repository.findEventByRceptNo("20261023000102")).thenReturn(Optional.of(event));
 
         Disclosure disclosure = Disclosure.builder().rceptNo("20261116001145").grade(Grade.INFO).build();
         DetailResult result = handler.handle(disclosure, hansol());
@@ -63,10 +64,10 @@ class SecuritiesFilingHandlerTest {
 
     @Test
     void 원래_사건이_없으면_오류() {
-        when(repository.findByGroupKey(anyString())).thenReturn(Optional.empty());
+        when(repository.findEventByRceptNo(anyString())).thenReturn(Optional.empty());   // 2-6e
 
         assertThatThrownBy(() -> handler.handle(Disclosure.builder().rceptNo("1").build(), hansol()))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("20261023000102");
+                .hasMessageContaining("20261023000102");   // Why: 오류 메시지에 어느 결정 공시인지 나와야 로그로 찾는다
     }
 }

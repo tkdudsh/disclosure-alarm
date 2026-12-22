@@ -53,5 +53,12 @@ public class EventSchedule {
         this.computed = computed;
     }
 
-
+    // 2-6e: 정정 공시로 날짜가 바뀌면 같은 일정의 날짜만 고친다
+    // Why: 새 일정을 하나 더 만들면 같은 기준일 알림이 두 번 간다. 종류(kind)별로 하나만 둔다
+    // Why: 사건·종류는 그대로 둔다. "같은 일정인데 날짜가 바뀌었다"는 뜻이다
+    public void updateDates(LocalDate startDate, LocalDate endDate, boolean actionRequired) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.actionRequired = actionRequired;
+    }
 }
