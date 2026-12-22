@@ -19,6 +19,37 @@ class RestructuringProbeTest {
 
     @Autowired DartClient dartClient;
     @Autowired DisclosureRepository disclosureRepository;
+    // 2-6c: DB에 없는 분할·주식교환 샘플을 회사 이름으로 직접 조회한다
+    @Autowired io.github.tkdudsh.disclosure_server.repository.CompanyRepository companyRepository;
+
+    @Test
+    void 분할_주식교환_샘플_보기() {
+        Map<String, String> samples = Map.of(
+                "금양", "cmpDvDecsn",      // 물적분할
+                "SK", "stkExtrDecsn",      // 주식교환 (현금교부형 포함)
+                "넥써쓰", "stkExtrDecsn");  // 주식교환
+
+        for (Map.Entry<String, String> s : samples.entrySet()) {
+            // Why: 회사 이름이 DB와 다르면 건너뛰고 계속한다. 한 회사 때문에 나머지를 못 보면 안 된다
+            var company = companyRepository.findByCorpName(s.getKey());
+            if (company.isEmpty()) {
+                System.out.println("=== DB에 없는 이름: " + s.getKey());
+                continue;
+            }
+            try {
+                List<Map<String, String>> rows = dartClient.fetchDetail(
+                        s.getValue(), company.get().getCorpCode(),
+                        java.time.LocalDate.of(2026, 6, 23), java.time.LocalDate.of(2026, 12, 22));
+                System.out.println("=== " + s.getKey() + " | " + s.getValue() + " | " + rows.size() + "건");
+                for (Map<String, String> r : rows) {
+                    System.out.println("--- rcept_no = " + r.get("rcept_no"));
+                    new TreeMap<>(r).forEach((k, v) -> System.out.println("  " + k + " = " + v));
+                }
+            } catch (RuntimeException e) {
+                System.out.println("=== 실패: " + s.getKey() + " " + e.getMessage());
+            }
+        }
+    }
 
     // Why: 서식키 → 상세 API 이름
     private static final Map<String, String> API = Map.of(
