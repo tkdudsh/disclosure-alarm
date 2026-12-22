@@ -1,10 +1,7 @@
 package io.github.tkdudsh.disclosure_server.detail;
 
 import io.github.tkdudsh.disclosure_server.client.DartClient;
-import io.github.tkdudsh.disclosure_server.entity.DetailStatus;              // 2-6b
-import io.github.tkdudsh.disclosure_server.entity.Disclosure;                // 2-6b
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
-import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;  // 2-6b
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,18 +9,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;                                                   // 2-6b
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 class DetailRealDataTest {
 
-
     @Autowired DartClient dartClient;
     @Autowired CompanyRepository companyRepository;
-    @Autowired DisclosureRepository disclosureRepository;     // 2-6b
-    @Autowired RightsOfferingHandler rightsOfferingHandler;   // 2-6b
+    @Autowired SecuritiesFilingHandler securitiesFilingHandler;   // 2-6b2
 
     @Test
     void 무상증자_칸_이름이_실제와_맞다() {
@@ -63,7 +57,7 @@ class DetailRealDataTest {
 
         assertThat(rows).isNotEmpty();
         DetailItem item = new DetailItem(rows.get(0), "{}");
-        System.out.println("감자비율 = " + item.decimal("cr_rt_ostk"));   // Why: 값 모양(66.67? 66.6?)을 눈으로 본다
+        System.out.println("감자비율 = " + item.decimal("cr_rt_ostk"));   // Why: 값 모양을 눈으로 본다 (실제 66.6)
         assertThat(item.number("bfcr_tisstk_ostk")).isEqualTo(13_390_616L);
         assertThat(item.number("atcr_tisstk_ostk")).isEqualTo(4_463_538L);
         assertThat(item.date("cr_std")).isEqualTo(LocalDate.of(2026, 12, 17));
@@ -72,31 +66,21 @@ class DetailRealDataTest {
         assertThat(item.date("crsc_nstklstprd")).isNotNull();
     }
 
-    // 2-6b
+    // 2-6b2
     @Test
-    void 오늘_대기중인_유상증자로_확인() {
-        List<Disclosure> pending = disclosureRepository.findTop20ByDetailStatusAndReportNameInOrderByRceptNoAsc(
-                DetailStatus.PENDING, rightsOfferingHandler.formKeys());
-        assertThat(pending).isNotEmpty();
+    void 증권신고서_그룹을_한_줄로_합친다() {
+        // Why: 한솔아이원스 신고서 접수일(11/16)을 넘긴다. API의 날짜 조건은 원래 유상증자 결정일(10/23)이라서
+        //      처리기가 6개월 전까지 넓혀 조회해야 나온다. 이 테스트가 통과하면 넓히는 코드가 맞다는 뜻이다
+        List<Map<String, String>> rows = securitiesFilingHandler.fetch(
+                dartClient, "00625942", LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 16));
+        System.out.println(rows);
 
-        int found = 0;
-        for (Disclosure d : pending) {
-            List<Map<String, String>> rows = dartClient.fetchDetail(
-                    "piicDecsn", d.getCompany().getCorpCode(), d.getRceptDate(), d.getRceptDate());
-            Optional<Map<String, String>> row = rows.stream()
-                    .filter(r -> d.getRceptNo().equals(r.get("rcept_no")))
-                    .findFirst();
-
-            // Why: 괄호 없는 서식이 상세 API에 있는지, ic_mthn 값이 어떤 모양인지 눈으로 본다
-            System.out.println(d.getReportNameRaw() + " | 찾음=" + row.isPresent()
-                    + row.map(r -> " | ic_mthn=" + r.get("ic_mthn")).orElse(""));
-
-            if (row.isPresent()) {
-                DetailResult result = rightsOfferingHandler.handle(d, new DetailItem(row.get(), "{}"));
-                System.out.println("  → 등급 " + result.grade());
-                found++;
-            }
-        }
-        assertThat(found).isPositive();
+        assertThat(rows).hasSize(1);
+        DetailItem item = new DetailItem(rows.get(0), "{}");
+        assertThat(item.text("rpt_rcpn")).isEqualTo("20261023000102");
+        assertThat(item.date("asstd")).isEqualTo(LocalDate.of(2026, 12, 14));
+        assertThat(item.periodStart("sbd")).isEqualTo(LocalDate.of(2027, 1, 21));
+        assertThat(item.periodEnd("sbd")).isEqualTo(LocalDate.of(2027, 1, 22));
+        assertThat(item.number("slprc")).isEqualTo(9_120L);   // Why: 증권의종류 그룹에서 합쳐진 칸
     }
 }

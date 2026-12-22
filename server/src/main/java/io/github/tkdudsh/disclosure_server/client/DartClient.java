@@ -2,12 +2,14 @@ package io.github.tkdudsh.disclosure_server.client;
 
 import io.github.tkdudsh.disclosure_server.client.dto.DartCompanyResponse;
 import io.github.tkdudsh.disclosure_server.client.dto.DartDetailResponse;
+import io.github.tkdudsh.disclosure_server.client.dto.DartGroupResponse;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -102,6 +104,39 @@ public class DartClient {
             case "013" -> List.of();   // Why: 데이터 없음. 처리 서비스가 NO_DATA로 표시한다
             default -> throw new DartApiException(response.message(), response.status());
         };
+    }
+
+    /** 그룹으로 나뉜 상세 API(예: estkRs)를 "그룹 제목 → 줄 목록"으로 가져온다 */
+    public Map<String, List<Map<String, String>>> fetchGroups(String apiName, String corpCode, LocalDate from, LocalDate to) {
+        DartGroupResponse response = restClient.get()
+                .uri(uri -> uri.path("/" + apiName + ".json")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .queryParam("corp_code", corpCode)
+                        .queryParam("bgn_de", from.format(YMD))
+                        .queryParam("end_de", to.format(YMD))
+                        .build())
+                .retrieve()
+                .body(DartGroupResponse.class);
+
+        if (response == null) {
+            throw new DartApiException("응답이 비어 있음", null);
+        }
+        return switch (response.status()) {
+            case "000" -> toGroupMap(response.group());
+            case "013" -> Map.of();
+            default -> throw new DartApiException(response.message(), response.status());
+        };
+    }
+
+    // Why: 그룹을 제목으로 바로 찾을 수 있게 지도로 바꾼다
+    private static Map<String, List<Map<String, String>>> toGroupMap(List<DartGroupResponse.Group> groups) {
+        Map<String, List<Map<String, String>>> map = new HashMap<>();
+        if (groups != null) {
+            for (DartGroupResponse.Group group : groups) {
+                map.put(group.title(), group.list() == null ? List.of() : group.list());
+            }
+        }
+        return map;
     }
 
 

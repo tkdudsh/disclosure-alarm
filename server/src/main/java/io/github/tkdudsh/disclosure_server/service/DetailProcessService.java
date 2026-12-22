@@ -61,8 +61,9 @@ public class DetailProcessService {
             try {
                 // Why: 인터넷 호출은 트랜잭션 밖에서 한다. DB 연결을 잡은 채 DART 응답을 기다리지 않는다
                 // Why: 공시를 낸 날 하루만 조회한다. 시작일과 끝날을 같은 날로 넘긴다
-                List<Map<String, String>> rows = dartClient.fetchDetail(
-                        handler.apiName(), disclosure.getCompany().getCorpCode(),
+                // 2-6b2: DART 호출을 처리기에게 맡긴다. 응답 모양이 다른 증권신고서는 처리기가 알아서 맞춰 준다
+                List<Map<String, String>> rows = handler.fetch(
+                        dartClient, disclosure.getCompany().getCorpCode(),
                         disclosure.getRceptDate(), disclosure.getRceptDate());
 
                 // Why: 같은 날 같은 종류 보고서가 여러 건일 수 있다. 접수번호로 내 공시를 찾는다

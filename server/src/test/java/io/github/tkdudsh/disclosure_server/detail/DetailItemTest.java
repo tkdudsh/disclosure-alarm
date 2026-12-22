@@ -38,4 +38,15 @@ class DetailItemTest {
         assertThat(item().date("nstk_asstd")).isEqualTo(LocalDate.of(2026, 12, 18));
         assertThat(item().number("nstk_ostk_cnt")).isEqualTo(1_731_906L);
     }
+    @Test
+    void 기간을_시작과_끝으로_나눈다() {
+        Map<String, String> fields = new HashMap<>();
+        fields.put("sbd", "2027년 01월 21일 ~ 2027년 01월 22일");
+        fields.put("one", "2027년 01월 29일");
+        DetailItem item = new DetailItem(fields, "{}");
+
+        assertThat(item.periodStart("sbd")).isEqualTo(LocalDate.of(2027, 1, 21));
+        assertThat(item.periodEnd("sbd")).isEqualTo(LocalDate.of(2027, 1, 22));
+        assertThat(item.periodEnd("one")).isNull();      // Why: 하루짜리는 끝날이 없다
+    }
 }

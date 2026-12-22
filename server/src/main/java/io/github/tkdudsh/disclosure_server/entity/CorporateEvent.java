@@ -64,6 +64,11 @@ public class CorporateEvent {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    // Why: 증권신고서에서 알게 된 발행가를 붙인다. 아직 예정가라 상태는 PLANNED 그대로
+    public void updateOfferingPrice(Long unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
     // Why: 처리기가 사건을 만든다. id·만든 시각은 DB와 Hibernate가 채우므로 받지 않는다
     @Builder
     private CorporateEvent(Company company, EventType type, Grade grade, EventStatus status,

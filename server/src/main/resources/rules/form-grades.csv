@@ -187,6 +187,7 @@
 일괄신고서|NOISE||FIXED|괄호 앞으로 찾는다
 일괄신고추가서류|NOISE||FIXED|괄호 앞으로 찾는다
 증권신고서|NOISE||FIXED|괄호 앞으로 찾는다
+증권신고서(지분증권)|INFO|RIGHTS_OFFERING|FIXED|2-6b2: 유상증자 사건에 일정·발행가를 붙인다
 증권발행실적보고서|NOISE||FIXED|괄호 앞으로 찾는다
 효력발생안내|NOISE||FIXED|괄호 앞으로 찾는다
 철회신고서|NOISE||FIXED|괄호 앞으로 찾는다
