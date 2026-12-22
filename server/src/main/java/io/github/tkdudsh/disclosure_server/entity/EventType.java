@@ -12,5 +12,8 @@ public enum EventType {
     SPLIT,
     STOCK_EXCHANGE,
     TENDER_OFFER,
+    CONVERTIBLE_BOND,   // 2-6d: 전환사채
+    EXCHANGEABLE_BOND,  // 2-6d: 교환사채
+    BUSINESS_TRANSFER,  // 2-6d: 영업양도
     DIVIDEND
 }
