@@ -16,7 +16,7 @@ public interface DetailHandler {
 
     Set<String> formKeys();     // 맡는 서식키 (form-grades.csv의 첫 칸과 같아야 한다)
 
-    String apiName();           // DART 상세 API 이름 (예: fricDecsn)
+    String apiName();           // DART 상세 API 이름 (예: fricDecsn). 원문을 쓰는 처리기는 "document"
 
     DetailResult handle(Disclosure disclosure, DetailItem item);
 
@@ -35,10 +35,17 @@ public interface DetailHandler {
                 .computed(false)        // Why: DART가 준 날짜다. 계산한 날짜(매수 마감일)는 2-7에서 만든다
                 .build());
     }
+
     // Why: 대부분의 상세 API는 줄 목록 하나로 온다. 응답 모양이 다른 API(증권신고서)는
     //      처리기가 이 메서드를 덮어써서 같은 모양(줄 목록)으로 맞춰 준다
     default List<Map<String, String>> fetch(DartClient dartClient, String corpCode, LocalDate from, LocalDate to) {
         return dartClient.fetchDetail(apiName(), corpCode, from, to);
     }
 
+    // 2-6f: 서비스가 부르는 입구. 기본은 회사 코드로 상세 API를 부른다 (기존 처리기는 그대로 동작)
+    // Why: 원문을 읽는 처리기(배당)는 공시 번호가 필요해서 이 메서드를 덮어쓴다
+    default List<Map<String, String>> fetchFor(DartClient dartClient, Disclosure disclosure,
+                                               LocalDate from, LocalDate to) {
+        return fetch(dartClient, disclosure.getCompany().getCorpCode(), from, to);
+    }
 }

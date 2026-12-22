@@ -69,8 +69,8 @@ public class DetailProcessService {
                 LocalDate from = to.minusMonths(LOOKBACK_MONTHS);
 
                 // 2-6b2: DART 호출을 처리기에게 맡긴다. 응답 모양이 다른 증권신고서는 처리기가 알아서 맞춰 준다
-                List<Map<String, String>> rows = handler.fetch(
-                        dartClient, disclosure.getCompany().getCorpCode(), from, to);   // 2-6e
+                // 2-6f: 공시 전체를 넘긴다. 원문 처리기(배당)는 공시 번호로 원문을 받는다
+                List<Map<String, String>> rows = handler.fetchFor(dartClient, disclosure, from, to);
 
                 // Why: 6개월 안에 같은 종류 보고서가 여러 건일 수 있다. 접수번호로 내 공시를 찾는다   // 2-6e
                 Optional<Map<String, String>> row = rows.stream()

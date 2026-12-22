@@ -7,11 +7,17 @@ import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.io.ByteArrayInputStream;            // 2-6f
+import java.io.IOException;                     // 2-6f
+import java.nio.charset.StandardCharsets;       // 2-6f
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.LinkedHashMap;                 // 2-6f
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;                  // 2-6f
+import java.util.zip.ZipInputStream;            // 2-6f
 
 @Component   // Why: Spring이 하나만 만들어서 필요한 곳(Service)에 넣어 준다
 public class DartClient {
@@ -49,6 +55,7 @@ public class DartClient {
 
         return checkStatus(response);
     }
+
     /** 전체 회사 목록 zip 파일을 받는다 */
     public byte[] fetchCorpCodeZip() {
         byte[] body = restClient.get()
@@ -128,6 +135,25 @@ public class DartClient {
         };
     }
 
+    /** 2-6f: 공시 원문(zip)을 받아 "파일 이름 → 내용(XML 글자)"으로 돌려준다 */
+    public Map<String, String> fetchDocument(String rceptNo) {
+        byte[] body = restClient.get()
+                .uri(uri -> uri.path("/document.xml")
+                        .queryParam("crtfc_key", properties.apiKey())
+                        .queryParam("rcept_no", rceptNo)
+                        .build())
+                .retrieve()
+                .body(byte[].class);   // Why: zip 파일이라 byte 배열 그대로 받는다 (회사 목록과 같은 방식)
+
+        // Why: 원문이 없거나 키가 틀리면 zip 대신 오류 XML이 온다. 그 앞부분을 메시지에 담아 원인을 본다
+        if (body == null || body.length < 2 || body[0] != 'P' || body[1] != 'K') {
+            String text = body == null ? "" : new String(body, StandardCharsets.UTF_8);
+            throw new DartApiException("원문 응답이 zip이 아님: "
+                    + text.substring(0, Math.min(200, text.length())), null);
+        }
+        return unzip(body);
+    }
+
     // Why: 그룹을 제목으로 바로 찾을 수 있게 지도로 바꾼다
     private static Map<String, List<Map<String, String>>> toGroupMap(List<DartGroupResponse.Group> groups) {
         Map<String, List<Map<String, String>>> map = new HashMap<>();
@@ -139,6 +165,21 @@ public class DartClient {
         return map;
     }
 
+    // 2-6f
+    // Why: zip 안의 파일을 하나씩 꺼내 글자로 바꾼다. 순서를 지키려고 LinkedHashMap을 쓴다
+    // Why: try ( ... ) 안에서 연 스트림은 블록이 끝나면 자동으로 닫힌다 (try-with-resources)
+    private static Map<String, String> unzip(byte[] zip) {
+        Map<String, String> files = new LinkedHashMap<>();
+        try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            ZipEntry entry;
+            while ((entry = in.getNextEntry()) != null) {
+                files.put(entry.getName(), new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            throw new DartApiException("원문 zip을 풀 수 없음: " + e.getMessage(), null);
+        }
+        return files;
+    }
 
     // Why: DART는 오류여도 HTTP 상태는 200(성공)으로 보내고 status 칸에만 표시한다. 그래서 직접 확인한다
     private DartListResponse checkStatus(DartListResponse response) {

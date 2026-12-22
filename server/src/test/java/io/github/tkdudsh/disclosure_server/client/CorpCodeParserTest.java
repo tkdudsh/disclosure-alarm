@@ -1,6 +1,5 @@
-package io.github.tkdudsh.disclosure_server.cllient;
+package io.github.tkdudsh.disclosure_server.client;
 
-import io.github.tkdudsh.disclosure_server.client.CorpCodeParser;
 import io.github.tkdudsh.disclosure_server.client.dto.CorpCodeRow;
 import org.junit.jupiter.api.Test;
 
