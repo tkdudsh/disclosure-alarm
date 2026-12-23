@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import io.github.tkdudsh.disclosure_server.entity.Disclosure;
+import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +23,10 @@ class OriginalTextProbeTest {
     @Autowired DartClient dartClient;
     @Autowired CompanyRepository companyRepository;
     @Autowired SecuritiesFilingHandler securitiesFilingHandler;
-
+    @Autowired DisclosureRepository disclosureRepository;
+    @Autowired CashDividendHandler cashDividendHandler;
+    @Autowired StockDividendHandler stockDividendHandler;
+    @Autowired TenderOfferHandler tenderOfferHandler;
     // Why: 원문은 수십 쪽이라 통째로 출력하지 않는다. 이 말이 나오는 곳 주변만 본다
     private static final List<String> KEYWORDS = List.of(
             "주식매수청구", "청구기간", "반대의사", "공개매수가격", "매수가격", "공개매수기간", "매수기간");
@@ -45,6 +52,41 @@ class OriginalTextProbeTest {
             });
         });
     }
+    // 2-6g: DB에 있는 배당·공개매수 공시를 새 규칙으로 다시 읽어 본다. 저장하지 않는다
+    @Test
+    @Transactional   // Why: 회사 정보를 지연 로딩할 수 있게 열어 두고, 끝나면 되돌린다
+    void 새_규칙으로_실제_원문_다시_읽기() {
+        Map<String, DetailHandler> handlers = Map.of(
+                "현금현물배당결정", cashDividendHandler,
+                "주식배당결정", stockDividendHandler,
+                "공개매수신고서", tenderOfferHandler);
+
+        for (Disclosure d : disclosureRepository.findAll()) {
+            DetailHandler h = handlers.get(d.getReportName());
+            if (h == null) {
+                continue;
+            }
+            System.out.print("##### " + d.getRceptNo() + " " + d.getReportName() + " → ");
+            try {
+                List<Map<String, String>> rows = h.fetchFor(dartClient, d, null, null);
+                if (rows.isEmpty()) {
+                    System.out.println("원문 없음");
+                }
+                for (Map<String, String> row : rows) {
+                    DetailResult r = h.handle(d, new DetailItem(row, "{}"));
+                    System.out.println("가격=" + r.event().getUnitPrice()
+                            + " 비율=" + r.event().getRatio()
+                            + " 일정=" + r.schedules().stream()
+                            .map(s -> s.getKind() + ":" + s.getStartDate() + "~" + s.getEndDate())
+                            .toList());
+                }
+            } catch (RuntimeException e) {
+                // Why: 실제 서버라면 FAILED가 될 공시다. 이유를 바로 본다
+                System.out.println("FAILED: " + e.getMessage());
+            }
+        }
+    }
+
 
     @Test
     void 발행조건확정_가설_확인() {

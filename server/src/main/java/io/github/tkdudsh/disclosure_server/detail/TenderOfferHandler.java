@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 
 // 2-6f: 공개매수신고서. 누군가 "이 회사 주식을 이 가격에 사겠다"고 공개로 제안한다
 // Why: DART는 이 서류를 대상 회사 밑에 올린다. 사는 회사는 제출인 칸에만 있다
+// 2-6g: 필수 = 매수 가격, 공개매수기간. 결제일은 있으면 넣는다
 @Component
 public class TenderOfferHandler implements DetailHandler {
 
@@ -77,6 +78,16 @@ public class TenderOfferHandler implements DetailHandler {
 
     @Override
     public DetailResult handle(Disclosure disclosure, DetailItem item) {
+        Map<String, String> f = item.fields();                                 // 2-6g
+        LocalDate filedOn = disclosure.getRceptDate();                         // 2-6g: 상식 검사 기준
+
+        // 2-6g: 필수 칸 두 개. 띄어쓰기 차이는 FieldFinder가 무시한다
+        long price = SanityCheck.positive(firstNumber(FieldFinder.require(f,
+                "공개매수대상 주식등|매수 가격", "공개매수대상 주식등|매수가격")), "매수 가격");
+        List<LocalDate> dates = dotDates(FieldFinder.require(f, "공개매수기간"));
+        // 2-6g: 응모 마감일이 핵심 날짜다. 공시일 앞뒤 1년 안이어야 한다
+        SanityCheck.nearFiling(dates.get(1), filedOn, "응모 마감일");
+
         // Why: 팔지 말지 내가 정해야 한다. 보통 시세보다 비싸게 사 주는 기회다
         CorporateEvent event = CorporateEvent.builder()
                 .company(disclosure.getCompany())
@@ -84,17 +95,15 @@ public class TenderOfferHandler implements DetailHandler {
                 .grade(Grade.DECISION)
                 .status(EventStatus.PLANNED)
                 .groupKey("TENDER_OFFER:" + disclosure.getRceptNo())
-                .unitPrice(firstNumber(item.text("공개매수대상 주식등|매수 가격")))   // Why: 1주당 사 주는 가격
+                .unitPrice(price)   // Why: 1주당 사 주는 가격
                 .rawJson(item.rawJson())
                 .build();
 
-        // 2-6f-6: 개시일·종료일 칸은 서류마다 없을 수 있다. 공통 칸인 공개매수기간을 읽는다
-        List<LocalDate> dates = dotDates(item.text("공개매수기간"));
         List<EventSchedule> schedules = new ArrayList<>();
         // Why: 이 기간에 증권사에서 응모해야 팔 수 있다. 끝나면 기회가 사라진다
         addSchedule(schedules, event, ScheduleKind.TENDER_PERIOD, dates.get(0), dates.get(1), true);
         if (dates.size() >= 3) {
-            // Why: 결제일. 응모한 주식의 돈이 들어오는 날
+            // Why: 결제일. 응모한 주식의 돈이 들어오는 날 (선택)
             addSchedule(schedules, event, ScheduleKind.PAYMENT, dates.get(2), null, false);
         }
         return new DetailResult(Grade.DECISION, event, schedules);
