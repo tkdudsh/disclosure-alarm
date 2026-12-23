@@ -3,11 +3,15 @@ package io.github.tkdudsh.disclosure_server.repository;
 import io.github.tkdudsh.disclosure_server.entity.CorporateEvent;   // 2-6e
 import io.github.tkdudsh.disclosure_server.entity.DetailStatus;
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
+import io.github.tkdudsh.disclosure_server.entity.Grade;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;              // 2-6e
-import org.springframework.data.repository.query.Param;            // 2-6e
+import org.springframework.data.repository.query.Param;
 
+// 2-6e
+
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;                                          // 2-6e
@@ -27,4 +31,19 @@ public interface DisclosureRepository extends JpaRepository<Disclosure, String> 
     // Why: 원본이든 정정본이든 처리된 공시는 사건에 연결돼 있다. 공시가 없거나 사건이 없으면 빈 값이 나온다
     @Query("select d.event from Disclosure d where d.rceptNo = :rceptNo")
     Optional<CorporateEvent> findEventByRceptNo(@Param("rceptNo") String rceptNo);
+
+    // 2-9: 앱 알림 대상. 내 종목의 최근 공시 중 노이즈가 아닌 것
+    // Why: 회사와 사건을 같이 불러온다(join fetch). 공시마다 회사·사건을 따로 조회하면 쿼리가 수십 번 나간다
+    @Query("""
+            select d from Disclosure d
+            join fetch d.company c
+            left join fetch d.event
+            where c.stockCode in :stockCodes
+              and d.rceptDate >= :since
+              and d.grade <> :noise
+            """)
+    List<Disclosure> findAlertTargets(@Param("stockCodes") Collection<String> stockCodes,
+                                      @Param("since") LocalDate since,
+                                      @Param("noise") Grade noise);
+
 }

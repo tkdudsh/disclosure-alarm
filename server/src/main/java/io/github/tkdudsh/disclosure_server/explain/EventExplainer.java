@@ -6,6 +6,7 @@ import io.github.tkdudsh.disclosure_server.entity.EventSchedule;
 import io.github.tkdudsh.disclosure_server.entity.EventType;
 import io.github.tkdudsh.disclosure_server.entity.Grade;
 import io.github.tkdudsh.disclosure_server.entity.ScheduleKind;
+import org.springframework.beans.factory.annotation.Autowired;   // 2-7b
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -27,15 +28,19 @@ public class EventExplainer {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
     private static final String NOTHING_TO_DO = "할 일 없음";
 
+    private final DeadlineRules deadlines;   // 2-7b: 휴장일 표를 읽는 마감일 계산기
     private final Clock clock;
 
     // Why: 서버에서는 한국 시간으로 오늘을 정한다
-    public EventExplainer() {
-        this(Clock.system(SEOUL));
+    // 2-7b: 생성자가 두 개라 Spring이 쓸 쪽을 @Autowired로 알려 준다
+    @Autowired
+    public EventExplainer(DeadlineRules deadlines) {
+        this(deadlines, Clock.system(SEOUL));
     }
 
-    // Why: 테스트에서 오늘 날짜를 고정한다
-    EventExplainer(Clock clock) {
+    // Why: 테스트에서 오늘 날짜와 휴장일을 고정한다
+    EventExplainer(DeadlineRules deadlines, Clock clock) {
+        this.deadlines = deadlines;
         this.clock = clock;
     }
 
@@ -129,7 +134,7 @@ public class EventExplainer {
             if (today.isAfter(end)) {
                 return new Explanation(title, summary, "매수청구 기간이 끝났어요", null, null);
             }
-            LocalDate broker = DeadlineRules.brokerAppraisalDeadline(end);
+            LocalDate broker = deadlines.brokerAppraisalDeadline(end);   // 2-7b
             LocalDate deadline = broker != null ? broker : end;
             EventSchedule meeting = s.get(ScheduleKind.MEETING);
             // Why: 주총 전에 반대 의사를 알린 주주만 매수청구할 수 있다
@@ -188,7 +193,7 @@ public class EventExplainer {
             return new Action("기준일은 원문에서 확인하세요", null);
         }
         LocalDate recordDate = record.getStartDate();
-        LocalDate lastBuy = DeadlineRules.lastBuyDay(recordDate);
+        LocalDate lastBuy = deadlines.lastBuyDay(recordDate);   // 2-7b
         if (lastBuy == null) {
             // Why: 휴장일 목록 밖이면 마감일을 지어내지 않는다
             if (today.isAfter(recordDate)) {

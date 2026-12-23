@@ -1,5 +1,6 @@
 package io.github.tkdudsh.disclosure_server.explain;
 
+import io.github.tkdudsh.disclosure_server.calendar.TestCalendars;   // 2-7b
 import io.github.tkdudsh.disclosure_server.entity.CorporateEvent;
 import io.github.tkdudsh.disclosure_server.entity.EventSchedule;
 import io.github.tkdudsh.disclosure_server.entity.EventStatus;
@@ -21,8 +22,10 @@ class EventExplainerTest {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     // Why: 오늘 날짜를 고정해야 "지났어요" 같은 문장을 확인할 수 있다
+    // 2-7b: 휴장일은 DB 대신 테스트용 고정 달력(표와 같은 18일)을 쓴다
     private static EventExplainer on(LocalDate today) {
-        return new EventExplainer(Clock.fixed(today.atStartOfDay(SEOUL).toInstant(), SEOUL));
+        return new EventExplainer(TestCalendars.deadlines(),
+                Clock.fixed(today.atStartOfDay(SEOUL).toInstant(), SEOUL));
     }
 
     private static final EventExplainer TODAY = on(LocalDate.of(2026, 12, 23));
