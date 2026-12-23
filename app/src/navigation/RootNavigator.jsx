@@ -1,0 +1,31 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import TabBar from '../components/TabBar';
+import HomeScreen from '../screens/HomeScreen';
+import MyStocksScreen from '../screens/MyStocksScreen';
+import SettingsScreen from '../screens/SettingsScreen';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function Tabs() {
+  return (
+    // Why: tabBar에 우리 컴포넌트를 넘기면 기본 탭 바는 그려지지 않는다
+    <Tab.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: '홈' }} />
+      <Tab.Screen name="MyStocks" component={MyStocksScreen} options={{ title: '내 종목' }} />
+      <Tab.Screen name="Settings" component={SettingsScreen} options={{ title: '설정' }} />
+    </Tab.Navigator>
+  );
+}
+
+export default function RootNavigator() {
+  return (
+    // Why: 탭을 스택 안에 넣어 두면 나중에 상세 화면이 탭 바를 덮으며 위로 쌓일 수 있다
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Tabs" component={Tabs} />
+      {/* Why: 종목 추가·종목 상세·공시 상세는 나중에 여기에 추가한다 */}
+    </Stack.Navigator>
+  );
+}
