@@ -22,7 +22,8 @@ public record AlertResponse(
         String dartUrl
 ) {
 
-    private static final String DART_VIEWER = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=";
+    // Why: 상세 응답도 같은 원문 주소를 만들도록 같은 패키지에서 쓸 수 있게 연다
+    static final String DART_VIEWER = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=";
 
     public static AlertResponse of(Disclosure d, Grade grade, Explanation x, boolean detailed) {
         return new AlertResponse(d.getRceptNo(), d.getCompany().getStockCode(), d.getCompany().getCorpName(),

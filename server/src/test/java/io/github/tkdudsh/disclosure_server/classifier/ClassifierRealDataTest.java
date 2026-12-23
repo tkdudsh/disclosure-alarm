@@ -4,6 +4,7 @@ import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListItem;
 import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
 import io.github.tkdudsh.disclosure_server.entity.Grade;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +17,7 @@ import java.util.TreeMap;
 
 // Why: 통과/실패를 보는 테스트가 아니라, 실제 제목이 어떻게 분류되는지 눈으로 보는 도구다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class ClassifierRealDataTest {
 
     @Autowired

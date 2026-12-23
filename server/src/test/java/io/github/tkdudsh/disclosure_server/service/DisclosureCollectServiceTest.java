@@ -2,6 +2,7 @@ package io.github.tkdudsh.disclosure_server.service;
 
 import io.github.tkdudsh.disclosure_server.entity.Grade;
 import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 // Why: 실제 DART와 실제 DB를 쓴다. 저장된 공시는 어차피 서비스에 필요한 실제 데이터라 지우지 않는다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class DisclosureCollectServiceTest {
 
     @Autowired

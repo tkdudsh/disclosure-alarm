@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.detail;
 import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 // Why: 정정본을 "정정일 하루"로 조회해도 나오는지 확인한다. 안 나오면 조회 기간을 넓혀야 한다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class CorrectionProbeTest {
 
     @Autowired DartClient dartClient;

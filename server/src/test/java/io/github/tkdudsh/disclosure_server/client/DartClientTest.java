@@ -1,6 +1,7 @@
 package io.github.tkdudsh.disclosure_server.client;
 
 import io.github.tkdudsh.disclosure_server.client.dto.DartListResponse;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 // Why: 실제 DART에 요청해서 키·주소·JSON 변환이 모두 맞는지 한 번에 확인한다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class DartClientTest {
 
     @Autowired

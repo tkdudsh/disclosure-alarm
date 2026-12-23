@@ -2,6 +2,7 @@ package io.github.tkdudsh.disclosure_server.service;
 
 import io.github.tkdudsh.disclosure_server.controller.dto.AlertResponse;
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -10,6 +11,7 @@ import java.util.List;
 
 // Why: 실제 DB에 있는 종목으로 알림 목록이 어떻게 나오는지 눈으로 본다. 저장하지 않는다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class AppQueryProbeTest {
 
     @Autowired AppQueryService queryService;

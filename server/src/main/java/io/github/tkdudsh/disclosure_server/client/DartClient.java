@@ -145,6 +145,21 @@ public class DartClient {
 
     /** 2-6f: 공시 원문(zip)을 받아 "파일 이름 → 내용(XML 글자)"으로 돌려준다. 원문이 없으면 빈 지도 */
     public Map<String, String> fetchDocument(String rceptNo) {
+        try {
+            return downloadDocument(rceptNo);
+        } catch (DartApiException e) {
+            // 2-6f-4: 원문이 없는 건 DART 고장이 아니다. 빈 결과를 돌려주면 서비스가 NO_DATA로 넘긴다
+            //         여기서 멈추면 이 공시가 대기열 맨 앞에 남아 뒤의 공시가 영영 처리되지 않는다
+            // Why: Set.of는 null을 물으면 오류가 나므로 상태 코드가 있는지 먼저 본다
+            if (e.getStatus() != null && NO_DOCUMENT.contains(e.getStatus())) {
+                return Map.of();
+            }
+            throw e;
+        }
+    }
+
+    // Why: 앱에는 013과 014를 구분해 알려야 해서, 없음도 상태 코드를 담은 예외로 던지는 메서드를 둔다
+    public Map<String, String> downloadDocument(String rceptNo) {
         byte[] body = restClient.get()
                 .uri(uri -> uri.path("/document.xml")
                         .queryParam("crtfc_key", properties.apiKey())
@@ -153,17 +168,16 @@ public class DartClient {
                 .retrieve()
                 .body(byte[].class);   // Why: zip 파일이라 byte 배열 그대로 받는다 (회사 목록과 같은 방식)
 
+        return readDocument(body);
+    }
+
+    // Why: static이고 private이 아니라서 DART를 부르지 않고 테스트할 수 있다 (같은 패키지)
+    static Map<String, String> readDocument(byte[] body) {
         // Why: 원문이 없거나 키가 틀리면 zip 대신 오류 XML이 온다
         if (body == null || body.length < 2 || body[0] != 'P' || body[1] != 'K') {
             String text = body == null ? "" : new String(body, StandardCharsets.UTF_8);
-            String status = errorStatus(text);                      // 2-6f-4
-            // 2-6f-4: 원문이 없는 건 DART 고장이 아니다. 빈 결과를 돌려주면 서비스가 NO_DATA로 넘긴다
-            //         여기서 멈추면 이 공시가 대기열 맨 앞에 남아 뒤의 공시가 영영 처리되지 않는다
-            if (NO_DOCUMENT.contains(status)) {
-                return Map.of();
-            }
             throw new DartApiException("원문 응답이 zip이 아님: "
-                    + text.substring(0, Math.min(200, text.length())), status);   // 2-6f-4: 상태 코드도 넘긴다
+                    + text.substring(0, Math.min(200, text.length())), errorStatus(text));   // 2-6f-4
         }
         return unzip(body);
     }

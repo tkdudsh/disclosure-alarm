@@ -3,6 +3,7 @@ package io.github.tkdudsh.disclosure_server.detail;
 import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
 import org.jsoup.Jsoup;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,6 +19,7 @@ import java.util.Map;
 
 // Why: 5~7단계 전에 과거 샘플의 원문·상세 API 모양을 본다. 읽기만 한다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class OriginalTextProbeTest {
 
     @Autowired DartClient dartClient;

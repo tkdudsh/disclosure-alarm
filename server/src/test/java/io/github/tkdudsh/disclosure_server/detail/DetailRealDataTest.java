@@ -2,6 +2,7 @@ package io.github.tkdudsh.disclosure_server.detail;
 
 import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +14,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class DetailRealDataTest {
 
     @Autowired DartClient dartClient;

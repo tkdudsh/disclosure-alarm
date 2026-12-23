@@ -30,6 +30,9 @@ public class Company {
     @Column(length = 1, nullable = false)
     private String market;
 
+    @Column(nullable = false)
+    private boolean featured;   // Why: 앱 첫 화면에 보여 줄 주요 기업 표시. 기본은 false이고 SQL로만 켠다
+
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime updatedAt;

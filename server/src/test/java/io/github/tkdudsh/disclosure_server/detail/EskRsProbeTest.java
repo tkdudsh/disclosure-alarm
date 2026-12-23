@@ -1,6 +1,7 @@
 package io.github.tkdudsh.disclosure_server.detail;
 
 import io.github.tkdudsh.disclosure_server.client.DartClient;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 
 // Why: 증권신고서 API의 날짜 조건이 무엇을 기준으로 하는지 찾는다
 @SpringBootTest
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class EstkRsProbeTest {
 
     @Autowired DartClient dartClient;

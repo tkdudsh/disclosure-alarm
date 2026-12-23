@@ -15,6 +15,8 @@ CREATE TABLE company (
   stock_code  CHAR(6)      NOT NULL,
   corp_name   VARCHAR(100) NOT NULL,
   market      CHAR(1)      NOT NULL,
+  -- Why: 주요 기업 공시만 모아 보여 주려고 표시한다. 동기화로 새로 들어온 회사는 자동으로 FALSE다
+  featured    BOOLEAN      NOT NULL DEFAULT FALSE,
   updated_at  DATETIME     NOT NULL,
   PRIMARY KEY (corp_code),
   UNIQUE KEY uk_company_stock_code (stock_code),

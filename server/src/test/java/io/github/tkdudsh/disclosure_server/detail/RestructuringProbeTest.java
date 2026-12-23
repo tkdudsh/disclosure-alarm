@@ -4,6 +4,7 @@ import io.github.tkdudsh.disclosure_server.client.DartClient;
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import io.github.tkdudsh.disclosure_server.repository.CompanyRepository;
 import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +18,7 @@ import java.util.TreeMap;
 // Why: 처리기를 만들기 전에 실제 응답의 칸 이름과 값 모양을 눈으로 본다 (2-6b와 같은 방식)
 @SpringBootTest
 @Transactional   // Why: 공시에서 회사(지연 로딩)를 꺼내려면 트랜잭션 안이어야 한다. 읽기만 한다
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class RestructuringProbeTest {
 
     @Autowired DartClient dartClient;

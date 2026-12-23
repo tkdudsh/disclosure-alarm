@@ -2,6 +2,7 @@ package io.github.tkdudsh.disclosure_server.client;
 
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import io.github.tkdudsh.disclosure_server.repository.DisclosureRepository;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 // Why: 원문 XML이 어떤 모양인지(표, 칸 이름) 눈으로 보고 읽는 방법을 정한다
 @SpringBootTest
 @Transactional   // Why: 공시에서 회사 이름을 꺼내려면 트랜잭션 안이어야 한다. 읽기만 한다
+@Disabled("실제 DART 호출 - 필요할 때 직접 켜서 실행")
 class DocumentProbeTest {
 
     @Autowired DartClient dartClient;

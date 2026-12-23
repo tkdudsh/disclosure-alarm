@@ -4,6 +4,8 @@ import io.github.tkdudsh.disclosure_server.entity.CorporateEvent;   // 2-6e
 import io.github.tkdudsh.disclosure_server.entity.DetailStatus;
 import io.github.tkdudsh.disclosure_server.entity.Disclosure;
 import io.github.tkdudsh.disclosure_server.entity.Grade;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;              // 2-6e
@@ -45,5 +47,30 @@ public interface DisclosureRepository extends JpaRepository<Disclosure, String> 
     List<Disclosure> findAlertTargets(@Param("stockCodes") Collection<String> stockCodes,
                                       @Param("since") LocalDate since,
                                       @Param("noise") Grade noise);
+
+    // Why: Slice는 한 건을 더 읽어서 다음 페이지가 있는지 안다. 전체 개수를 세는 쿼리가 필요 없다
+    // Why: 접수번호는 날짜 안에서의 순서를 가르는 기준이다. 순서가 고정돼야 페이지 사이에 겹치거나 빠지지 않는다
+    @Query("""
+            select d from Disclosure d
+            join fetch d.company c
+            where c.featured = true
+              and d.grade <> :noise
+            order by d.rceptDate desc, d.rceptNo desc
+            """)
+    Slice<Disclosure> findFeatured(@Param("noise") Grade noise, Pageable pageable);
+
+    // Why: all 값 하나로 노이즈 포함 여부를 바꾼다. 거의 같은 쿼리를 두 벌 만들지 않는다
+    @Query("""
+            select d from Disclosure d
+            join fetch d.company c
+            where c.stockCode = :stockCode
+              and d.rceptDate >= :since
+              and (:all = true or d.grade <> :noise)
+            order by d.rceptDate desc, d.rceptNo desc
+            """)
+    List<Disclosure> findByStock(@Param("stockCode") String stockCode,
+                                 @Param("since") LocalDate since,
+                                 @Param("all") boolean all,
+                                 @Param("noise") Grade noise);
 
 }
