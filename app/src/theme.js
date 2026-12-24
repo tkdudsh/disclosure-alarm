@@ -22,6 +22,20 @@ export const size = {
   tabBar: 56, // Why: 기기 아래 안전 영역은 여기에 더해진다
   tabIcon: 24,
   tabUnderline: 2,
+  icon: 24,
+  border: 1,
+  swipeAction: 80, // Why: 밀었을 때 나오는 삭제 버튼의 폭
+};
+
+export const radius = {
+  input: 4, // Why: 신문처럼 담백하게, 모서리는 아주 조금만 둥글린다
+};
+
+// Why: 마감이 이 날 수 안이면 빨강으로 보여 준다
+export const urgentDays = 7;
+
+export const timing = {
+  searchDebounce: 300, // Why: 입력을 멈춘 뒤 이만큼 지나면 검색한다(ms)
 };
 
 // Why: 안드로이드는 fontWeight가 안 먹는 경우가 있어 굵기마다 글꼴 이름을 따로 둔다

@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import TabBar from '../components/TabBar';
+import AddStockScreen from '../screens/AddStockScreen';
 import HomeScreen from '../screens/HomeScreen';
 import MyStocksScreen from '../screens/MyStocksScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -25,7 +26,8 @@ export default function RootNavigator() {
     // Why: 탭을 스택 안에 넣어 두면 나중에 상세 화면이 탭 바를 덮으며 위로 쌓일 수 있다
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
-      {/* Why: 종목 추가·종목 상세·공시 상세는 나중에 여기에 추가한다 */}
+      <Stack.Screen name="AddStock" component={AddStockScreen} />
+      {/* Why: 종목 상세·공시 상세는 나중에 여기에 추가한다 */}
     </Stack.Navigator>
   );
 }
