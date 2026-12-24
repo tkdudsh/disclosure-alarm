@@ -47,4 +47,17 @@ public class Device {
         this.settings = settings;
         this.lastSeenAt = now;
     }
+
+    // Why: 앱이 다시 등록했다는 것은 토큰이 살아 있다는 뜻이라 disabledAt을 지운다
+    public void refresh(String platform, DeviceSettings settings, LocalDateTime now) {
+        this.platform = platform;
+        this.settings = settings;
+        this.lastSeenAt = now;
+        this.disabledAt = null;
+    }
+
+    // Why: 지우지 않고 표시만 한다. 앱이 다시 등록하면 되살아난다
+    public void disable(LocalDateTime now) {
+        this.disabledAt = now;
+    }
 }
