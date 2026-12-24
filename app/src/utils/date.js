@@ -17,6 +17,14 @@ export function dDay(dateText, today = new Date()) {
   return (target - base) / DAY_MS;
 }
 
+// '2027-01-04' → "01.04"
+export function formatMonthDay(dateText) {
+  // Why: 날짜 객체로 바꾸지 않고 글자를 나누면 시간대 영향을 받지 않는다
+  // Why: 'YYYY-MM-DD'는 이미 두 자리라 숫자로 바꾸지 않고 그대로 써야 0이 남는다. 세로로 길이가 같아진다
+  const [, month, day] = dateText.split('-');
+  return `${month}.${day}`;
+}
+
 export function formatDDay(days) {
   return days === 0 ? 'D-day' : `D-${days}`;
 }

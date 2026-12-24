@@ -25,6 +25,8 @@ export const size = {
   icon: 24,
   border: 1,
   swipeAction: 80, // Why: 밀었을 때 나오는 삭제 버튼의 폭
+  leadColumn: 56, // Why: 목록 왼쪽 칸(D-day, 접수일). 폭이 같아야 가운데 글이 세로로 맞는다
+  welcomeIcon: 40,
 };
 
 export const radius = {
