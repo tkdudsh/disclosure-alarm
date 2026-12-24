@@ -3,9 +3,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import TabBar from '../components/TabBar';
 import AddStockScreen from '../screens/AddStockScreen';
+import DisclosureDetailScreen from '../screens/DisclosureDetailScreen';
 import HomeScreen from '../screens/HomeScreen';
 import MyStocksScreen from '../screens/MyStocksScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import StockDetailScreen from '../screens/StockDetailScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -27,7 +29,8 @@ export default function RootNavigator() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
       <Stack.Screen name="AddStock" component={AddStockScreen} />
-      {/* Why: 종목 상세·공시 상세는 나중에 여기에 추가한다 */}
+      <Stack.Screen name="StockDetail" component={StockDetailScreen} />
+      <Stack.Screen name="DisclosureDetail" component={DisclosureDetailScreen} />
     </Stack.Navigator>
   );
 }

@@ -7,7 +7,7 @@ import SectionHeader from './SectionHeader';
 import StatusLine from './StatusLine';
 import Txt from './Txt';
 
-export default function FeaturedSection({ items, error, moreError, hasNext, loadingMore, onMore }) {
+export default function FeaturedSection({ items, error, moreError, hasNext, loadingMore, onMore, onPressItem }) {
   return (
     <>
       <SectionHeader title="주요 기업 공시" />
@@ -17,6 +17,7 @@ export default function FeaturedSection({ items, error, moreError, hasNext, load
       {items?.map((item) => (
         <ListRow
           key={item.rceptNo}
+          onPress={() => onPressItem(item.rceptNo)}
           lead={
             <Txt variant="caption" tone="sub" num>
               {formatMonthDay(item.rceptDate)}

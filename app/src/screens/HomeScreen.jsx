@@ -21,11 +21,12 @@ export default function HomeScreen({ navigation }) {
   // Why: 다 읽기 전에 그리면 처음 안내가 잠깐 보였다가 바뀌어 깜빡인다
   if (!loaded) return null;
   if (stocks.length === 0) return <Welcome onStart={() => navigation.navigate('AddStock')} />;
-  return <HomeContent stocks={stocks} />;
+  return <HomeContent stocks={stocks} navigation={navigation} />;
 }
 
 // Why: 종목이 있을 때만 만들어지므로, 처음 안내를 보는 동안에는 서버를 부르지 않는다
-function HomeContent({ stocks }) {
+function HomeContent({ stocks, navigation }) {
+  const openDisclosure = (rceptNo) => navigation.navigate('DisclosureDetail', { rceptNo });
   const codes = stocks.map((s) => s.stockCode).join(',');
   const deadlines = useDeadlineAlerts(codes);
   const featured = useFeaturedDisclosures();
@@ -56,9 +57,14 @@ function HomeContent({ stocks }) {
       }
     >
       <Header caption={formatKoreanDate()} title={title} />
-      <DeadlineSection items={items} error={deadlines.error} withinDays={UPCOMING_DAYS} />
+      <DeadlineSection
+        items={items}
+        error={deadlines.error}
+        withinDays={UPCOMING_DAYS}
+        onPressItem={openDisclosure}
+      />
       <View style={styles.next}>
-        <FeaturedSection {...featured} onMore={featured.loadMore} />
+        <FeaturedSection {...featured} onMore={featured.loadMore} onPressItem={openDisclosure} />
       </View>
     </Screen>
   );

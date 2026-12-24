@@ -5,6 +5,7 @@ export const colors = {
   sub: '#6B6B6B',
   line: '#E6E6E6',
   bg: '#FFFFFF',
+  pressed: '#F2F2F2', // Why: 줄을 누르는 동안의 옅은 회색 바탕
   accent: '#D93025', // Why: 강조색은 하나뿐. 7일 이내 마감에만 쓴다
 };
 
